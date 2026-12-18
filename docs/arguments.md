@@ -69,6 +69,25 @@ arguments arbitrary (which is called variadic) and can only be used
 once. The arguments are then packed as a tuple and passed to the
 function.
 
+An optional argument cannot appear before a required variadic argument.
+The parser cannot determine whether a value belongs to the optional argument
+or to the variadic argument, so it raises `TypeError` while building the
+command. Use an option for a value that is not always present.
+
+```python
+@click.command()
+@click.argument("unit", required=False, default="celsius")
+@click.argument("cities", nargs=-1, required=True)
+def weather(unit, cities):
+    ...
+```
+
+The optional `unit` argument above makes `cities` ambiguous. Declaring
+`unit` as an option, or placing it after `cities`, avoids the ambiguity.
+An optional argument may appear before an optional variadic argument. In that
+case, one supplied value is assigned to the optional argument and the
+remaining values are assigned to the variadic argument.
+
 ```{eval-rst}
 .. click:example::
 
